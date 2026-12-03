@@ -8,6 +8,7 @@
 [![Android](https://img.shields.io/badge/Android-12%2B%20API%2031--36-3DDC84?logo=android&logoColor=white)](app/build.gradle.kts)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)](app/src/main/java/ar/com/fiado/readings/ReadingPanel.kt)
 [![Version](https://img.shields.io/badge/Versi%C3%B3n-0.3.0--rc1-186048)](docs/VERSION_CANDIDATA.md)
+[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Backend](https://img.shields.io/badge/Backend-fiado--backend-111827?logo=github)](https://github.com/DiegoMiotti/fiado-backend)
 
 [Arquitectura](#arquitectura-y-flujo-de-datos) · [Decisiones técnicas](#decisiones-t%C3%A9cnicas-y-trade-offs) · [Seguridad y contrato API](#seguridad-y-contrato-con-el-backend) · [Flujo en pantalla](#flujo-en-pantalla) · [Compilar y probar](#entorno-local-compilaci%C3%B3n-y-pruebas)
@@ -241,4 +242,4 @@ Las tareas `connected*` (o `-PisolatedDeviceTests=true`) cambian automáticament
 
 ---
 
-[Guía de desarrollo](docs/DESARROLLO.md) · [Flujo automático por foto](docs/FLUJO_AUTOMATICO.md) · [Contrato de audio](docs/DICTADO.md) · [Registro de validación en dispositivo](VALIDACION.md)
+[Guía de desarrollo](docs/DESARROLLO.md) · [Flujo automático por foto](docs/FLUJO_AUTOMATICO.md) · [Contrato de audio](docs/DICTADO.md) · [Registro de validación en dispositivo](VALIDACION.md) · [Licencia MIT](LICENSE)

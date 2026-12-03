@@ -12,14 +12,11 @@ Con una foto del cuaderno o un audio de hasta un minuto, la app arma una cuenta 
 | :--- | :--- |
 | <img src="docs/screenshots/fiado-revision.png" width="360" alt="Cuenta de Leo con saldo anterior de $10.000, mercadería por $3.200 y un pago de $2.000. El total es $11.200."> | <img src="docs/screenshots/fiado-mensaje.png" width="360" alt="Mensaje para Leonardo con los tres movimientos, el total de $11.200 y el botón para abrir WhatsApp."> |
 
-<details>
-<summary>Ver cómo se carga una cuenta por foto o por voz</summary>
+### Cargar la cuenta por foto o por voz
 
 | Cámara o galería | Dictado de hasta un minuto |
 | :--- | :--- |
 | <img src="docs/screenshots/fiado-inicio.png" width="360" alt="Pantalla inicial con las opciones Sacar foto, Elegir foto y Grabar audio."> | <img src="docs/screenshots/fiado-audio.png" width="300" alt="Diálogo Grabar cuenta antes de iniciar la grabación."> |
-
-</details>
 
 Capturas de Fiado en un Motorola Edge 50 Fusion con Android 16. La cuenta y el contacto son ficticios. La prueba simula la respuesta del servicio de lectura.
 

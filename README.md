@@ -1,47 +1,54 @@
-<div align="center">
+# Fiado · Del cuaderno a WhatsApp
 
-# Fiado
+Mi papá vende fiado. Cuando llega el momento de cobrar, vuelve al cuaderno, suma lo que se llevó cada cliente, descuenta lo que ya pagó y escribe el detalle por WhatsApp. Hice **Fiado** para que pueda seguir anotando como siempre y ahorrarse la segunda transcripción.
 
-Esta rama experimental agrega [cuentas por audio con detalle](docs/DICTADO.md), manteniendo el flujo por foto.
+Con una foto del cuaderno o un audio de hasta un minuto, la app arma una cuenta editable. Mi papá revisa los movimientos, elige a quién cobrarle y abre WhatsApp con el mensaje listo. Él decide cuándo enviarlo.
 
-### Del importe al mensaje, en unos pocos toques.
+**Android nativo** · Kotlin · Jetpack Compose · Material 3 · Coroutines y StateFlow
 
-Sacá una foto de la cuenta, elegí el contacto y abrí WhatsApp con el detalle y el total listos.
+## Una cuenta de $11.200, de principio a fin
 
-[**📲 Descargar la versión manual publicada (0.2.1)**](https://github.com/DiegoMiotti/fiado-app/releases/download/v0.2.1/Fiado-0.2.1-debug.apk)
+| Así se revisa la cuenta | Así queda el mensaje |
+| :--- | :--- |
+| <img src="docs/screenshots/fiado-revision.png" width="360" alt="Cuenta de Leo con saldo anterior de $10.000, mercadería por $3.200 y un pago de $2.000. El total es $11.200."> | <img src="docs/screenshots/fiado-mensaje.png" width="360" alt="Mensaje para Leonardo con los tres movimientos, el total de $11.200 y el botón para abrir WhatsApp."> |
 
-La rama base, `codex/fiado-candidata-oficial`, reúne el flujo automático de IA/OCR y el nuevo diseño Material 3 en **Fiado 0.3.0-rc1**. Es la base candidata para la próxima versión y futuras funcionalidades. Su APK se genera desde el código; el enlace de descarga corresponde a la versión manual anterior. [Versión candidata](docs/VERSION_CANDIDATA.md) · [Uso del flujo automático](docs/FLUJO_AUTOMATICO.md).
+<details>
+<summary>Ver cómo se carga una cuenta por foto o por voz</summary>
 
-**Android 15 o superior · Pesos enteros · Sin crear una cuenta**
+| Cámara o galería | Dictado de hasta un minuto |
+| :--- | :--- |
+| <img src="docs/screenshots/fiado-inicio.png" width="360" alt="Pantalla inicial con las opciones Sacar foto, Elegir foto y Grabar audio."> | <img src="docs/screenshots/fiado-audio.png" width="300" alt="Diálogo Grabar cuenta antes de iniciar la grabación."> |
 
-</div>
+</details>
 
-## Por qué hice Fiado
+Capturas de Fiado en un Motorola Edge 50 Fusion con Android 16. La cuenta y el contacto son ficticios. La prueba simula la respuesta del servicio de lectura.
 
-Creé Fiado para **aprender desarrollo Android y ayudar a mi padre con las cuentas de su negocio**. Él anota los fiados en un papel y después envía los importes a cada cliente por WhatsApp.
+## Qué pasa cuando la lectura se equivoca
 
-Elegí simplificar ese método que ya conoce: cargar los montos, calcular el total y preparar el mensaje. Así conserva sus anotaciones y ahorra mucho tiempo al comunicar los cobros. **Aprender resolviendo una necesidad real de mi familia es el motivo de esta app.**
+Supongamos que en el cuaderno figuran **$10.000 de saldo**, **$3.200 de mercadería** y **$2.000 de pago**. El cliente debe **$11.200**. Si el servicio interpreta bien los tres renglones pero devuelve un total de $15.200, Fiado detecta la diferencia antes de preparar el mensaje. Si interpreta mal un renglón y la suma igual cierra, la persona puede comparar el detalle con la foto y corregirlo.
 
-## Así se ve
+| Decisión | Cómo funciona en el código |
+| --- | --- |
+| Calcular el cobro en el teléfono | Kotlin recalcula saldo + cargos − pagos con `BigDecimal`. Si falta el total del servidor o difiere del local, la app pide revisar y guardar la cuenta. También comprueba que haya un solo saldo anterior como máximo y que el total sea positivo. [Reglas de cobro](app/src/main/java/ar/com/fiado/readings/AutomaticMessageRules.kt) |
+| Mantener cada cuenta ligada a su destinatario | Si una foto contiene varios clientes, hay que elegir uno. Cambiar de cuenta limpia el contacto anterior. Una corrección guardada solo vale para el cliente revisado. [Pruebas de selección y corrección](app/src/test/java/ar/com/fiado/ReadingViewModelTest.kt) |
+| Darle una salida a una lectura fallida | Se puede completar la cuenta mirando la foto. El editor trabaja sobre una copia y recalcula en el teléfono. Descartar los cambios recupera el borrador anterior y guardarlos evita pagar otra consulta. [Flujo de revisión](docs/FLUJO_AUTOMATICO.md) |
 
-| Cobro de hoy | Mensaje listo |
-|:---:|:---:|
-| <img src="docs/screenshots/mensaje-habitual.png" alt="Mensaje habitual con importe ficticio de 1.500 pesos" width="250"> | <img src="docs/screenshots/vista-previa.png" alt="Vista previa del total de 23.000 pesos" width="250"> |
+## Cómo se prueba
 
-Capturas reales con importes ficticios, sin nombres ni teléfonos.
+Una prueba del `ReadingViewModel` deja una respuesta del servidor pendiente y pide la lectura dos veces. Comprueba que salga una sola solicitud. Después cancela la operación y libera la respuesta pendiente para verificar que esa cuenta no reaparezca en pantalla. El servicio simulado permite reproducir ese orden de eventos en una prueba unitaria. [Ver la prueba](app/src/test/java/ar/com/fiado/ReadingViewModelTest.kt)
 
-## Cómo funciona
+Las pruebas de interfaz corren en una copia con su propio identificador de Android. Así, al terminar, el ejecutor puede desinstalarla sin tocar la app que se usa en el negocio ni sus credenciales. [Configuración de Gradle](app/build.gradle.kts) · [Registro de validación en dispositivo](VALIDACION.md)
 
-En esta variante los montos se leen automáticamente de la foto. Si la IA se equivoca, **Corregir lectura** permite remendar la cuenta; si la consulta falla, también se puede completar mirando la foto. El mensaje usa siempre el formato detallado de Complicados, con cargos que suman y pagos que restan. [Configuración y uso](docs/FLUJO_AUTOMATICO.md).
+## Compilar y probar
 
-1. **Sacá una foto** o elegí una guardada: la cuenta se lee automáticamente.
-2. **Elegí el contacto** y comprobá la foto, los movimientos y el mensaje listo.
-3. **Confirmá y abrí WhatsApp.** Comprobás el destinatario y confirmás el envío allí.
+Esta rama contiene **Fiado 0.3.0-rc1** y requiere **Android 12 o posterior**. Para usar la lectura asistida, configurá la URL HTTPS y el token en **Conexión del backend**. El token se guarda cifrado con una clave de Android Keystore. La opción de audio requiere que el servidor admita ese tipo de entrada. La selección de contactos está orientada a celulares argentinos del área 11.
 
-La normalización de teléfonos está orientada a **celulares del área 11 de Argentina**. Fiado no envía mensajes automáticamente ni guarda un historial de deudas: tus anotaciones siguen siendo el registro.
+Con JDK 17 y Android SDK 36, ejecutá desde PowerShell:
 
-## Instalación
+```powershell
+.\gradlew.bat testDebugUnitTest lintDebug assembleDebug
+```
 
-Descargá el APK, abrilo en tu teléfono y permití la instalación desde la app utilizada si Android lo solicita. Es una **versión de prueba**, fuera de Google Play.
+El APK de depuración se genera en `app/build/outputs/apk/debug/app-debug.apk`.
 
-Hecha con **Kotlin y Jetpack Compose**. [Guía de desarrollo](docs/DESARROLLO.md) · [Validación y pendientes](VALIDACION.md) · [Notas de la versión](https://github.com/DiegoMiotti/fiado-app/releases/tag/v0.2.1) · [Reportar un problema](https://github.com/DiegoMiotti/fiado-app/issues).
+[Configuración del entorno](docs/DESARROLLO.md#preparar-el-entorno) · [Flujo por foto](docs/FLUJO_AUTOMATICO.md) · [Contrato y configuración de audio](docs/DICTADO.md)

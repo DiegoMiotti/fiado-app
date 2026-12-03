@@ -16,7 +16,7 @@
 
 ---
 
-> **Ecosistema del sistema:** Este repositorio (`ar.com.fiado`) contiene exclusivamente el **cliente Android nativo**. El servicio HTTP (`POST /api/v1/readings`), la gestión de cuotas en Redis y la integración con proveedores de IA residen en **[DiegoMiotti/fiado-backend](https://github.com/DiegoMiotti/fiado-backend)**. El soporte de entrada por audio de esta rama se corresponde con [`docs/backend-audio.patch`](docs/backend-audio.patch).
+> **Ecosistema del sistema:** Este repositorio (`ar.com.fiado`) contiene exclusivamente el **cliente Android nativo**. El servicio HTTP (`POST /api/v1/readings`), la gestión de cuotas en Redis y la integración con proveedores de IA residen en **[DiegoMiotti/fiado-backend](https://github.com/DiegoMiotti/fiado-backend)**. El soporte para audio M4A está integrado en `master` del backend.
 
 ## El problema real y el enfoque
 
@@ -224,7 +224,8 @@ Las tareas `connected*` (o `-PisolatedDeviceTests=true`) cambian automáticament
 ### Conectar contra el backend
 1. En la app, abrir **Conexión** (por defecto apunta a `https://fiado-backend.vercel.app`).
 2. Cargar la URL HTTPS raíz de tu instancia de [`fiado-backend`](https://github.com/DiegoMiotti/fiado-backend) y el Bearer token configurado en el servidor.
-3. Si el backend todavía no tiene aplicado [`docs/backend-audio.patch`](docs/backend-audio.patch), rechazará el campo `audio` con HTTP `400` (conservando el flujo por foto). Una vez desplegado el parche, si faltan las variables `AUDIO_API_KEY` / `AUDIO_MODEL` en el servidor, el endpoint devolverá `503 AUDIO_NOT_CONFIGURED` antes de consumir cuota.
+3. Para usar audio, consultá `GET /api/health` en esa misma instancia. Si `capabilities.audio` está ausente o es `false`, verificá qué versión del backend está desplegada. Si `audio_configured` es `false`, revisá `AUDIO_API_KEY` y `AUDIO_MODEL` en el servidor o la configuración heredada de Gemini. Si falta esa configuración, el endpoint devuelve `503 AUDIO_NOT_CONFIGURED` antes de consumir cuota.
+4. Con ambos indicadores en `true`, probá un dictado ficticio desde **Grabar audio** y verificá los movimientos y el total en la pantalla de revisión. La prueba consulta a Gemini y consume cuota. Seguí el [paso a paso de dictado](docs/DICTADO.md) para hacerla desde el teléfono.
 
 ---
 
@@ -235,7 +236,7 @@ Las tareas `connected*` (o `-PisolatedDeviceTests=true`) cambian automáticament
 - **CI/CD:** [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) ejecuta `testDebugUnitTest lintDebug assembleDebug` en cada push a `master`.
 
 ### Pendientes técnicos identificados
-1. **Despliegue y E2E real de audio:** Aplicar [`docs/backend-audio.patch`](docs/backend-audio.patch) en `fiado-backend` y validar captura AAC/MP4 real contra Gemini en dispositivo.
+1. **Validación de audio de punta a punta:** Confirmar la configuración de la instancia desplegada y verificar con un dictado real desde el teléfono que Gemini devuelva los movimientos esperados.
 2. **Alineación de workflows:** Actualizar `.github/workflows/release.yml` (actualmente fijado a `v0.2.1`) para publicar releases `0.3.x` y disparar CI también sobre ramas activas / PRs.
 3. **Limpieza de código legado:** Retirar [`FiadoViewModel.kt`](app/src/main/java/ar/com/fiado/FiadoViewModel.kt) y las rutas del flujo manual anterior una vez cerrada la transición a `0.3.0`.
 
